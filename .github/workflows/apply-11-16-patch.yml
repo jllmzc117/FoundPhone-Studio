@@ -21,7 +21,8 @@ jobs:
       - name: Apply the allowlisted patch files
         run: |
           python - <<'PY'
-          import os, zipfile
+          import os
+          import zipfile
 
           archive = 'FoundPhone-Studio-11.16-update-patch.zip'
 
@@ -44,22 +45,25 @@ jobs:
           }
 
           with zipfile.ZipFile(archive) as z:
-              members = set(z.namelist())
+            members = {
+              name for name in z.namelist()
+              if not name.endswith('/')
+            }
 
-              if members != allowed:
-                  raise SystemExit(
-                      f'Patch contents mismatch. '
-                      f'Missing={allowed-members}; extra={members-allowed}'
-                  )
+            if members != allowed:
+              raise SystemExit(
+                f'Patch contents mismatch. '
+                f'Missing={allowed-members}; extra={members-allowed}'
+              )
 
-              for name in sorted(members):
-                  if name.startswith('/') or '..' in name.split('/'):
-                      raise SystemExit(f'Unsafe path: {name}')
+            for name in sorted(members):
+              if name.startswith('/') or '..' in name.split('/'):
+                raise SystemExit(f'Unsafe path: {name}')
 
-                  os.makedirs(os.path.dirname(name), exist_ok=True)
+              os.makedirs(os.path.dirname(name), exist_ok=True)
 
-                  with open(name, 'wb') as f:
-                      f.write(z.read(name))
+              with open(name, 'wb') as f:
+                f.write(z.read(name))
 
           os.remove(archive)
           PY
