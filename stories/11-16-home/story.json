@@ -1,0 +1,55 @@
+{
+  "scriptVersion": 1,
+  "id": "mu-zhicheng-1116",
+  "title": "11.16",
+  "description": "穆祉丞的专属互动手机故事",
+  "revision": 1,
+  "phone": {
+    "owner": "机主",
+    "date": "2026-11-16",
+    "passcode": "1116",
+    "time": "21:16",
+    "battery": 94,
+    "network": "5G",
+    "wallpaper": "apple-wwdc26"
+  },
+  "installedApps": [
+    "appstore",
+    "wechat",
+    "contacts",
+    "photos",
+    "settings"
+  ],
+  "contacts": [
+    {
+      "id": "mu-zhicheng",
+      "name": "老公大人11.16💕",
+      "phone": "",
+      "avatar": "",
+      "bio": "恩仔"
+    }
+  ],
+  "chats": [
+    {
+      "id": "wechat-mu",
+      "app": "wechat",
+      "title": "老公大人11.16💕",
+      "participants": [
+        "owner",
+        "mu-zhicheng"
+      ],
+      "messages": [
+        {
+          "id": "first-message",
+          "title": "",
+          "body": "今天晚上回不回家？",
+          "senderId": "mu-zhicheng"
+        }
+      ]
+    }
+  ],
+  "content": {},
+  "variables": {},
+  "events": [],
+  "tests": []
+}
