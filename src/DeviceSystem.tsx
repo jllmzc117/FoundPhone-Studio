@@ -20,7 +20,6 @@ import {
   Calculator,
   Globe,
   Mic,
-  ArrowUp,
   ChevronUp,
   Plus,
   Power,
