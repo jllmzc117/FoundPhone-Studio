@@ -57,6 +57,7 @@ import { getApp, type AppPlugin } from "./registry";
 import {
   initialRuntime,
   safeMedia,
+  makeItem,
   type Work,
   type Item,
   type Runtime,
@@ -196,6 +197,29 @@ function PhoneRuntime({
     setOwn(next);
     onRuntime?.(next);
   };
+  const sendChatMessage = (message: string) => {
+  const body = message.trim();
+  if (!body) return;
+  const current = runtimeRef.current;
+  update({
+    ...current,
+    messages: {
+      ...current.messages,
+      wechat: [
+        ...(current.messages.wechat ?? []),
+        makeItem({
+          title: "",
+          body,
+          time: current.time,
+          sender: "我",
+          outgoing: true,
+          read: true,
+        }),
+      ],
+    },
+  });
+  setKeyboard(false);
+};
   useEffect(() => {
     let active = true;
     if (creator || external) return;
@@ -316,7 +340,12 @@ function PhoneRuntime({
       style={{ "--phone-scale": deviceScale } as CSSProperties}
       className={`phone-shell ios18 ${work.phone.theme === "dark" ? "dark-phone" : ""}`}
     >
-      <KeyboardContext.Provider value={setKeyboard}>
+      <KeyboardContext.Provider
+  value={{
+    open: setKeyboard,
+    send: sendChatMessage,
+  }}
+>
         <div
           className={`phone-screen wallpaper-${work.phone.wallpaper} ${locked ? "is-locked" : ""} ${app ? "in-app" : ""} ${keyboard ? "keyboard-open" : ""}`}
           data-app={app}
