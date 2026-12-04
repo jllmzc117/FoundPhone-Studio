@@ -39,7 +39,13 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import type { Work } from "./schema";
-export const KeyboardContext = createContext<(open: boolean) => void>(() => {});
+export const KeyboardContext = createContext<{
+  open: (open: boolean) => void;
+  send: (message: string) => void;
+}>({
+  open: () => {},
+  send: () => {},
+});
 export function NativeComposer({
   creator,
   onAdd,
@@ -47,12 +53,12 @@ export function NativeComposer({
   creator: boolean;
   onAdd: () => void;
 }) {
-  const open = useContext(KeyboardContext);
+  const keyboard = useContext(KeyboardContext);
   return (
     <button
       className="native-compose-field"
       aria-label={creator ? "添加消息" : "输入消息"}
-      onClick={() => (creator ? onAdd() : open(true))}
+      onClick={() => (creator ? onAdd() : keyboard.open(true))}
     >
       {creator ? "添加消息" : ""}
     </button>
@@ -405,6 +411,112 @@ export function ControlCenter({
   );
 }
 export function DeviceKeyboard({ close }: { close: () => void }) {
+  const keyboard = useContext(KeyboardContext);
+  const [value, setValue] = useState("");
+  const [numbers, setNumbers] = useState(false);
+
+  const words: Record<string, string[]> = {
+    ni: ["你", "呢"],
+    hao: ["好", "号"],
+    nihao: ["你好", "你好吗"],
+    wo: ["我"],
+    woai: ["我爱"],
+    woaini: ["我爱你"],
+    zai: ["在", "再"],
+    jia: ["家"],
+    bu: ["不"],
+    hui: ["会", "回"],
+    huijia: ["回家"],
+    jinwan: ["今晚"],
+    chi: ["吃"],
+    fan: ["饭"],
+    ma: ["吗", "嘛"],
+    xiang: ["想"],
+    niya: ["你呀"],
+    laogong: ["老公"],
+    baobei: ["宝贝"],
+    wan: ["晚"],
+    shui: ["睡"],
+    le: ["了"],
+    en: ["嗯"],
+    a: ["啊"],
+    keyi: ["可以"],
+    haohao: ["好好"],
+    deng: ["等"],
+    wozaijia: ["我在家"],
+  };
+
+  const candidates = words[value.toLowerCase()] ?? (value ? [value] : ["我", "你", "好"]);
+
+  const send = () => {
+    if (!value.trim()) return;
+    keyboard.send(words[value.toLowerCase()]?.[0] ?? value);
+    close();
+  };
+
+  return (
+    <div className="device-keyboard" role="dialog" aria-label="屏幕键盘">
+      <div className="keyboard-draft">
+        <input
+          autoFocus
+          aria-label="消息草稿"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="输入拼音或中文"
+        />
+        <button aria-label="收起键盘" onClick={close}>
+          <ChevronDown />
+        </button>
+      </div>
+
+      <div className="keyboard-candidates">
+        {candidates.map((v, i) => (
+          <button key={i} onClick={() => setValue(v)}>
+            {v}
+          </button>
+        ))}
+      </div>
+
+      {(numbers
+        ? ["1234567890", "-/:;()¥&@", ".,?!'"]
+        : ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+      ).map((row, i) => (
+        <div className="keyboard-row" key={i}>
+          {[...row].map((k) => (
+            <button key={k} onClick={() => setValue(value + k)}>
+              {k}
+            </button>
+          ))}
+          {i === 2 && (
+            <button
+              className="key-special"
+              aria-label="退格"
+              onClick={() => setValue(value.slice(0, -1))}
+            >
+              <Delete size={20} />
+            </button>
+          )}
+        </div>
+      ))}
+
+      <div className="keyboard-row keyboard-bottom">
+        <button onClick={() => setNumbers(!numbers)}>
+          {numbers ? "ABC" : "123"}
+        </button>
+        <button className="key-space" onClick={() => setValue(value + " ")}>
+          空格
+        </button>
+        <button onClick={send}>发送</button>
+      </div>
+
+      <div className="keyboard-accessories">
+        <Globe size={24} />
+        <small>中文输入</small>
+        <Mic size={23} />
+      </div>
+    </div>
+  );
+}
   const [value, setValue] = useState(""),
     [shift, setShift] = useState(false),
     [numbers, setNumbers] = useState(false);
